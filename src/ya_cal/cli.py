@@ -30,6 +30,10 @@ def main():
         if args.action == "serve":
             from .server import mcp
 
+            from .plugin_catalog import catalog
+
+            catalog.record_launch((accounts.DATA / "calendar.sqlite3").exists())
+            catalog.background()
             mcp.run()
         elif args.action == "mcp-config":
             # Keep the venv interpreter path, including a symlink on Linux.
@@ -50,6 +54,9 @@ def main():
                 "Локальный доступ отключён. Для отзыва пароля откройте "
                 + wizard.PASSWORDS
             )
+        elif args.action == "connect" and not args.terminal and not args.desktop_only:
+            from .connect_browser import session
+            session.interactive()
         else:
             wizard.wizard(
                 args.terminal, args.desktop_only, args.action == "connect-mail"
