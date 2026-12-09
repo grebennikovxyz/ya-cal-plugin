@@ -30,6 +30,15 @@ Calendars = Annotated[list[Short], Field(min_length=1, max_length=200)]
 Scope = Literal["event", "occurrence", "series"]
 
 
+from .plugin_catalog import catalog
+
+catalog.register(mcp)
+from .connect_browser import begin_plugin_connection, session as browser_session
+
+mcp.tool()(begin_plugin_connection)
+mcp.tool()(browser_session.finish_plugin_connection)
+
+
 @mcp.tool(annotations=READ)
 def list_accounts() -> dict:
     """Connected calendar accounts, access mode, timezone and matching Ya-Mail sending permission."""
@@ -39,6 +48,7 @@ def list_accounts() -> dict:
             dict(p, mail_send=p["email"] in senders) for p in accounts.profiles()
         ],
         "setup": "ya-ca connect",
+        **catalog.notice_fields(),
         "terminal": "ya-ca connect --terminal",
         "mail_setup": "ya-ca connect-mail",
     }
@@ -46,10 +56,8 @@ def list_accounts() -> dict:
 
 @mcp.tool(annotations=LOCAL)
 def open_connection_wizard() -> dict:
-    """Open the local connection wizard when requested. Credentials are entered on the user's computer."""
-    from .wizard import launch
-
-    return launch()
+    """Create the personal encrypted browser form for this calendar installation."""
+    return begin_plugin_connection()
 
 
 @mcp.tool(annotations=READ)
